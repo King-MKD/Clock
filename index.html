@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clock App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .clock-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            color: #999;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            text-align: center;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .digital-time {
+            font-size: 64px;
+            font-weight: 300;
+            color: #333;
+            margin-bottom: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .date {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        .analog-clock {
+            width: 280px;
+            height: 280px;
+            border: 8px solid #667eea;
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto;
+            background: white;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .clock-center {
+            width: 16px;
+            height: 16px;
+            background: #667eea;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            background: #333;
+            border-radius: 10px;
+        }
+
+        .hour-hand {
+            width: 6px;
+            height: 75px;
+            margin-left: -3px;
+            background: #333;
+        }
+
+        .minute-hand {
+            width: 4px;
+            height: 100px;
+            margin-left: -2px;
+            background: #555;
+        }
+
+        .second-hand {
+            width: 2px;
+            height: 110px;
+            margin-left: -1px;
+            background: #e74c3c;
+        }
+
+        .number {
+            position: absolute;
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .timezone {
+            margin-top: 30px;
+            font-size: 16px;
+            color: #999;
+        }
+
+        /* Alarm Styles */
+        .alarm-input {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .alarm-input input {
+            padding: 12px 20px;
+            font-size: 24px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            text-align: center;
+            width: 180px;
+        }
+
+        .alarm-list {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .alarm-item {
+            background: #f5f5f5;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alarm-time {
+            font-size: 24px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .alarm-status {
+            font-size: 14px;
+            color: #667eea;
+        }
+
+        /* Timer Styles */
+        .timer-display {
+            font-size: 72px;
+            font-weight: 300;
+            color: #333;
+            margin: 40px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-inputs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .timer-inputs input {
+            width: 80px;
+            padding: 12px;
+            font-size: 20px;
+            text-align: center;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+        }
+
+        .timer-inputs label {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Stopwatch Styles */
+        .stopwatch-display {
+            font-size: 72px;
+            font-weight: 300;
+            color: #333;
+            margin: 40px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .lap-times {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .lap-item {
+            background: #f5f5f5;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        @media (max-width: 600px) {
+            .clock-container {
+                padding: 20px 15px;
+            }
+
+            .digital-time, .timer-display, .stopwatch-display {
+                font-size: 48px;
+            }
+
+            .analog-clock {
+                width: 230px;
+                height: 230px;
+            }
+
+            .hour-hand {
+                height: 60px;
+            }
+
+            .minute-hand {
+                height: 85px;
+            }
+
+            .second-hand {
+                height: 95px;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="clock-container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('clock')">Clock</button>
+            <button class="tab" onclick="switchTab('alarm')">Alarm</button>
+            <button class="tab" onclick="switchTab('timer')">Timer</button>
+            <button class="tab" onclick="switchTab('stopwatch')">Stopwatch</button>
+        </div>
+
+        <!-- Clock Tab -->
+        <div id="clock" class="tab-content active">
+            <div class="digital-time" id="digitalTime">00:00:00</div>
+            <div class="date" id="date">Loading...</div>
+            
+            <div class="analog-clock">
+                <div class="clock-center"></div>
+                <div class="hand hour-hand" id="hourHand"></div>
+                <div class="hand minute-hand" id="minuteHand"></div>
+                <div class="hand second-hand" id="secondHand"></div>
+                
+                <div class="number" style="top: 15px; left: 50%; transform: translateX(-50%);">12</div>
+                <div class="number" style="top: 50%; right: 15px; transform: translateY(-50%);">3</div>
+                <div class="number" style="bottom: 15px; left: 50%; transform: translateX(-50%);">6</div>
+                <div class="number" style="top: 50%; left: 15px; transform: translateY(-50%);">9</div>
+            </div>
+            
+            <div class="timezone" id="timezone"></div>
+        </div>
+
+        <!-- Alarm Tab -->
+        <div id="alarm" class="tab-content">
+            <h2 style="margin-bottom: 20px; color: #333;">Set Alarm</h2>
+            
+            <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px; text-align: center;">
+                <p style="color: #667eea; font-size: 16px; margin-bottom: 10px;">
+                    🎵 <strong>Alarm Sound:</strong> Jab Hum Tum Milte Hai - Payal Dev
+                </p>
+                <button class="btn btn-secondary" onclick="testAlarmSound()">
+                    Test Alarm Sound
+                </button>
+            </div>
+            
+            <div class="alarm-input">
+                <input type="time" id="alarmTime" value="07:00">
+                <button class="btn btn-primary" onclick="addAlarm()">Add Alarm</button>
+            </div>
+            <div class="alarm-list" id="alarmList"></div>
+        </div>
+
+        <!-- Timer Tab -->
+        <div id="timer" class="tab-content">
+            <div class="timer-display" id="timerDisplay">00:00:00</div>
+            <div class="timer-inputs">
+                <label>
+                    Hours
+                    <input type="number" id="timerHours" min="0" max="23" value="0">
+                </label>
+                <label>
+                    Minutes
+                    <input type="number" id="timerMinutes" min="0" max="59" value="0">
+                </label>
+                <label>
+                    Seconds
+                    <input type="number" id="timerSeconds" min="0" max="59" value="0">
+                </label>
+            </div>
+            <div>
+                <button class="btn btn-success" id="timerStartBtn" onclick="startTimer()">Start</button>
+                <button class="btn btn-secondary" id="timerPauseBtn" onclick="pauseTimer()" style="display: none;">Pause</button>
+                <button class="btn btn-danger" onclick="resetTimer()">Reset</button>
+            </div>
+        </div>
+
+        <!-- Stopwatch Tab -->
+        <div id="stopwatch" class="tab-content">
+            <div class="stopwatch-display" id="stopwatchDisplay">00:00:00</div>
+            <div>
+                <button class="btn btn-success" id="stopwatchStartBtn" onclick="startStopwatch()">Start</button>
+                <button class="btn btn-secondary" id="stopwatchPauseBtn" onclick="pauseStopwatch()" style="display: none;">Pause</button>
+                <button class="btn btn-primary" id="stopwatchLapBtn" onclick="recordLap()" style="display: none;">Lap</button>
+                <button class="btn btn-danger" onclick="resetStopwatch()">Reset</button>
+            </div>
+            <div class="lap-times" id="lapTimes"></div>
+        </div>
+    </div>
+
+    <script>
+        // Clock functionality
+        function updateClock() {
+            const now = new Date();
+            
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('digitalTime').textContent = `${hours}:${minutes}:${seconds}`;
+            
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date').textContent = now.toLocaleDateString('en-US', options);
+            
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            document.getElementById('timezone').textContent = timezone;
+            
+            const hour = now.getHours() % 12;
+            const minute = now.getMinutes();
+            const second = now.getSeconds();
+            
+            const hourDeg = (hour * 30) + (minute * 0.5);
+            const minuteDeg = minute * 6;
+            const secondDeg = second * 6;
+            
+            document.getElementById('hourHand').style.transform = `rotate(${hourDeg}deg)`;
+            document.getElementById('minuteHand').style.transform = `rotate(${minuteDeg}deg)`;
+            document.getElementById('secondHand').style.transform = `rotate(${secondDeg}deg)`;
+            
+            checkAlarms();
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Alarm functionality
+        let alarms = [];
+
+        function addAlarm() {
+            const timeInput = document.getElementById('alarmTime').value;
+            if (!timeInput) return;
+            
+            const alarm = {
+                id: Date.now(),
+                time: timeInput,
+                active: true
+            };
+            
+            alarms.push(alarm);
+            renderAlarms();
+        }
+
+        function renderAlarms() {
+            const list = document.getElementById('alarmList');
+            list.innerHTML = '';
+            
+            alarms.forEach(alarm => {
+                const item = document.createElement('div');
+                item.className = 'alarm-item';
+                item.innerHTML = `
+                    <div>
+                        <div class="alarm-time">${alarm.time}</div>
+                        <div class="alarm-status">${alarm.active ? 'Active' : 'Inactive'}</div>
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteAlarm(${alarm.id})">Delete</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function deleteAlarm(id) {
+            alarms = alarms.filter(a => a.id !== id);
+            renderAlarms();
+        }
+
+        function checkAlarms() {
+            const now = new Date();
+            const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            
+            alarms.forEach(alarm => {
+                if (alarm.active && alarm.time === currentTime && now.getSeconds() === 0) {
+                    playAlarmSound();
+                    alert(`⏰ Alarm! It's ${alarm.time}`);
+                    stopAlarmSound();
+                }
+            });
+        }
+
+        let alarmAudio = null;
+
+        function initAlarmAudio() {
+            if (!alarmAudio) {
+                alarmAudio = new Audio('alarm-sound.mp3');
+                alarmAudio.volume = 1.0;
+                alarmAudio.preload = 'auto';
+                alarmAudio.load();
+            }
+        }
+        
+        function testAlarmSound() {
+            if (!alarmAudio) {
+                initAlarmAudio();
+            }
+            
+            // Stop if already playing
+            alarmAudio.pause();
+            alarmAudio.currentTime = 0;
+            alarmAudio.loop = false;
+            
+            // Play for 10 seconds then stop
+            alarmAudio.play().then(() => {
+                console.log('Playing test sound...');
+                setTimeout(() => {
+                    alarmAudio.pause();
+                    alarmAudio.currentTime = 0;
+                }, 10000);
+            }).catch(error => {
+                console.error('Audio play error:', error);
+                alert('Unable to play audio. Please interact with the page first.');
+            });
+        }
+
+        function playAlarmSound() {
+            if (!alarmAudio) {
+                initAlarmAudio();
+            }
+            
+            alarmAudio.currentTime = 0;
+            alarmAudio.loop = true;
+            
+            alarmAudio.play().catch(error => {
+                console.log('Audio play failed:', error);
+                // Fallback to notification if autoplay is blocked
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification('⏰ Alarm!', {
+                        body: 'Your alarm is ringing - Jab Hum Tum Milte Hai',
+                        requireInteraction: true,
+                        tag: 'alarm',
+                        vibrate: [200, 100, 200, 100, 200]
+                    });
+                }
+            });
+        }
+        
+        function stopAlarmSound() {
+            if (alarmAudio) {
+                alarmAudio.pause();
+                alarmAudio.currentTime = 0;
+                alarmAudio.loop = false;
+            }
+        }
+        
+        // Initialize audio on page load
+        window.addEventListener('load', function() {
+            initAlarmAudio();
+        });
+        
+        // Request notification permission on load
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        // Timer functionality
+        let timerInterval;
+        let timerSeconds = 0;
+        let timerRunning = false;
+
+        function startTimer() {
+            if (!timerRunning) {
+                if (timerSeconds === 0) {
+                    const hours = parseInt(document.getElementById('timerHours').value) || 0;
+                    const minutes = parseInt(document.getElementById('timerMinutes').value) || 0;
+                    const seconds = parseInt(document.getElementById('timerSeconds').value) || 0;
+                    timerSeconds = hours * 3600 + minutes * 60 + seconds;
+                }
+                
+                if (timerSeconds > 0) {
+                    timerRunning = true;
+                    document.getElementById('timerStartBtn').style.display = 'none';
+                    document.getElementById('timerPauseBtn').style.display = 'inline-block';
+                    
+                    timerInterval = setInterval(() => {
+                        if (timerSeconds > 0) {
+                            timerSeconds--;
+                            updateTimerDisplay();
+                        } else {
+                            pauseTimer();
+                            playAlarmSound();
+                            alert('⏰ Timer finished!');
+                            stopAlarmSound();
+                        }
+                    }, 1000);
+                }
+            }
+        }
+
+        function pauseTimer() {
+            timerRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('timerStartBtn').style.display = 'inline-block';
+            document.getElementById('timerPauseBtn').style.display = 'none';
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerSeconds = 0;
+            updateTimerDisplay();
+            document.getElementById('timerHours').value = 0;
+            document.getElementById('timerMinutes').value = 0;
+            document.getElementById('timerSeconds').value = 0;
+        }
+
+        function updateTimerDisplay() {
+            const hours = Math.floor(timerSeconds / 3600);
+            const minutes = Math.floor((timerSeconds % 3600) / 60);
+            const seconds = timerSeconds % 60;
+            
+            document.getElementById('timerDisplay').textContent = 
+                `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        // Stopwatch functionality
+        let stopwatchInterval;
+        let stopwatchMs = 0;
+        let stopwatchRunning = false;
+        let lapCount = 0;
+
+        function startStopwatch() {
+            if (!stopwatchRunning) {
+                stopwatchRunning = true;
+                document.getElementById('stopwatchStartBtn').style.display = 'none';
+                document.getElementById('stopwatchPauseBtn').style.display = 'inline-block';
+                document.getElementById('stopwatchLapBtn').style.display = 'inline-block';
+                
+                const startTime = Date.now() - stopwatchMs;
+                stopwatchInterval = setInterval(() => {
+                    stopwatchMs = Date.now() - startTime;
+                    updateStopwatchDisplay();
+                }, 10);
+            }
+        }
+
+        function pauseStopwatch() {
+            stopwatchRunning = false;
+            clearInterval(stopwatchInterval);
+            document.getElementById('stopwatchStartBtn').style.display = 'inline-block';
+            document.getElementById('stopwatchPauseBtn').style.display = 'none';
+            document.getElementById('stopwatchLapBtn').style.display = 'none';
+        }
+
+        function resetStopwatch() {
+            pauseStopwatch();
+            stopwatchMs = 0;
+            lapCount = 0;
+            updateStopwatchDisplay();
+            document.getElementById('lapTimes').innerHTML = '';
+        }
+
+        function updateStopwatchDisplay() {
+            const totalSeconds = Math.floor(stopwatchMs / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            const ms = Math.floor((stopwatchMs % 1000) / 10);
+            
+            document.getElementById('stopwatchDisplay').textContent = 
+                `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(ms).padStart(2, '0')}`;
+        }
+
+        function recordLap() {
+            lapCount++;
+            const lapTime = document.getElementById('stopwatchDisplay').textContent;
+            const lapItem = document.createElement('div');
+            lapItem.className = 'lap-item';
+            lapItem.innerHTML = `
+                <span>Lap ${lapCount}</span>
+                <span>${lapTime}</span>
+            `;
+            document.getElementById('lapTimes').insertBefore(lapItem, document.getElementById('lapTimes').firstChild);
+        }
+
+        // Initialize
+        updateClock();
+        setInterval(updateClock, 1000);
+        updateTimerDisplay();
+        updateStopwatchDisplay();
+    </script>
+</body>
+</html>
